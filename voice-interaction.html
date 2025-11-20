@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartAgri Voice Interaction Prototype</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #e3f2fd;
+    margin: 0; padding: 1rem;
+    color: #0d47a1;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .mic-button {
+    background: #1976d2;
+    border-radius: 50%;
+    width: 60px; height: 60px;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    margin: 0 auto;
+    display: block;
+    box-shadow: 0 0 10px #64b5f6;
+    transition: box-shadow 0.3s ease;
+  }
+  .mic-button.listening {
+    box-shadow: 0 0 20px #ff1744;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px #ff1744; }
+    50% { box-shadow: 0 0 10px #ff1744; }
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: white;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    box-shadow: 0 3px 6px #90caf9;
+  }
+  .transcript, .response {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-top: 1rem;
+    min-height: 40px;
+    font-style: italic;
+  }
+  .transcript {
+    color: #1565c0;
+  }
+  .response {
+    color: #d32f2f;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SmartAgri Voice Assistant</h1>
+  <button id="micBtn" class="mic-button" aria-label="Activate voice assistant">&#127908;</button>
+</header>
+
+<section class="cards" aria-live="polite" aria-atomic="true">
+  <div class="card" id="soilMoistureCard">
+    <h2>Soil Moisture</h2>
+    <p>Field 5: <strong>28%</strong></p>
+  </div>
+  <div class="card" id="irrigationCard">
+    <h2>Irrigation Status</h2>
+    <p>Field 5: <strong>OFF</strong></p>
+  </div>
+  <div class="card" id="cropYieldCard">
+    <h2>Crop Yield Prediction</h2>
+    <p>Maize: <strong>10% Increase</strong></p>
+  </div>
+  <div class="card" id="weatherCard">
+    <h2>Weather Forecast</h2>
+    <p>Tomorrow: Sunny, 28°C</p>
+  </div>
+</section>
+
+<div role="region" aria-live="polite" aria-atomic="true" tabindex="0" class="transcript" id="transcript">
+  Transcript will appear here...
+</div>
+<div role="region" aria-live="polite" aria-atomic="true" tabindex="0" class="response" id="response">
+  Voice assistant responses will appear here...
+</div>
+
+<script>
+  const micBtn = document.getElementById('micBtn');
+  const transcriptEl = document.getElementById('transcript');
+  const responseEl = document.getElementById('response');
+  let recognizing = false;
+  let recognition;
+
+  if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      recognizing = true;
+      micBtn.classList.add('listening');
+      transcriptEl.textContent = 'Listening...';
+      responseEl.textContent = '';
+    };
+
+    recognition.onresult = (event) => {
+      const speechResult = event.results[0][0].transcript;
+      transcriptEl.textContent = `You said: "${speechResult}"`;
+      handleCommand(speechResult.toLowerCase());
+    };
+
+    recognition.onerror = (event) => {
+      responseEl.textContent = `Error occurred: ${event.error}`;
+      micBtn.classList.remove('listening');
+    };
+
+    recognition.onend = () => {
+      recognizing = false;
+      micBtn.classList.remove('listening');
+    };
+  } else {
+    transcriptEl.textContent = 'Speech Recognition not supported in this browser.';
+  }
+
+  micBtn.addEventListener('click', () => {
+    if (recognizing) {
+      recognition.stop();
+      return;
+    }
+    recognition.start();
+  });
+
+  function handleCommand(command) {
+    if (command.includes('soil moisture')) {
+      responseEl.textContent = 'Soil moisture in field 5 is 28%, below optimal levels.';
+      document.getElementById('soilMoistureCard').querySelector('p').innerHTML = 'Field 5: <strong>28%</strong>';
+    } else if (command.includes('turn on irrigation')) {
+      responseEl.textContent = 'Irrigation system activated for field 5.';
+      document.getElementById('irrigationCard').querySelector('p').innerHTML = 'Field 5: <strong>ON</strong>';
+    } else if (command.includes('turn off irrigation')) {
+      responseEl.textContent = 'Irrigation system turned off for field 5.';
+      document.getElementById('irrigationCard').querySelector('p').innerHTML = 'Field 5: <strong>OFF</strong>';
+    } else if (command.includes('crop yield')) {
+      responseEl.textContent = 'Maize crop yield is projected to increase by 10% this season.';
+      document.getElementById('cropYieldCard').querySelector('p').innerHTML = 'Maize: <strong>10% Increase</strong>';
+    } else if (command.includes('weather')) {
+      responseEl.textContent = 'Tomorrow is expected to be sunny with a high of 28 degrees Celsius.';
+      document.getElementById('weatherCard').querySelector('p').textContent = 'Tomorrow: Sunny, 28°C';
+    } else if (command.includes('thank you') || command.includes('goodbye')) {
+      responseEl.textContent = 'You\'re welcome! If you need assistance, just ask. Goodbye!';
+    } else {
+      responseEl.textContent = 'Sorry, I didn\'t understand that. Please try again.';
+    }
+  }
+</script>
+
+</body>
+</html>

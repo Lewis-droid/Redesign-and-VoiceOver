@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KRA iTax Portal — Dashboard</title>
+<style>
+  :root {
+    --kra-red: #be1e2d;
+    --kra-red-soft: #d85c67;
+    --kra-blue: #003e6b;
+    --kra-blue-dark: #002f56;
+    --kra-blue-soft: #3a5998;
+    --text-light: #e5e9f0;
+    --text-dark: #2f3e4d;
+    --radius-xl: 1rem;
+    --shadow-dark: rgba(0,0,0,0.18);
+  }
+  /* Reset */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--kra-blue-dark), var(--kra-red-soft));
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  body::before, body::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(130px);
+    opacity: 0.35;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px;
+    height: 400px;
+    background: var(--kra-red-soft);
+    top: -110px;
+    left: -110px;
+    animation: pulse 6s infinite alternate ease-in-out;
+  }
+  body::after {
+    width: 500px;
+    height: 500px;
+    background: var(--kra-blue-soft);
+    bottom: -140px;
+    right: -140px;
+    animation: pulse 8s infinite alternate ease-in-out;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.35; }
+    100% { transform: scale(1.3); opacity: 0.5; }
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    background: rgba(255 255 255 / 0.08);
+    backdrop-filter: blur(12px);
+    padding: 0.8rem 1.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-light);
+    font-weight: 700;
+    font-size: 1.25rem;
+    border-bottom: 1px solid rgba(255 255 255 / 0.25);
+    box-shadow: 0 2px 10px var(--shadow-dark);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  }
+  nav a {
+    color: var(--text-light);
+    text-decoration: none;
+    margin-left: 1.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+  }
+  nav a:hover, nav a:focus {
+    color: var(--kra-red-soft);
+    outline: none;
+  }
+  button#logoutBtn {
+    margin-left: 1.5rem;
+    padding: 0.4rem 1rem;
+    background: var(--kra-red-soft);
+    border: none;
+    border-radius: 0.5rem;
+    color: var(--text-light);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 12px var(--kra-red-soft);
+    transition: background-color 0.3s ease;
+    font-size: 0.9rem;
+  }
+  button#logoutBtn:hover, button#logoutBtn:focus {
+    background: #a83843;
+    outline: none;
+    box-shadow: 0 5px 15px #a83843;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    flex-grow: 1;
+    max-width: 900px;
+    margin: 2rem auto 3rem auto;
+    background: rgba(255 255 255 / 0.1);
+    padding: 2rem 2.5rem;
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(11px);
+    box-shadow: 0 7px 20px var(--shadow-dark);
+    color: var(--text-light);
+  }
+
+  main h1 {
+    margin-top: 0;
+    font-weight: 900;
+    font-size: 1.8rem;
+    text-align: center;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+  }
+  main p {
+    font-size: 1rem;
+    max-width: 650px;
+    margin: 0.5rem auto 1.8rem auto;
+    text-align: center;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    color: #d3d7dd;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.6rem;
+  }
+  .card {
+    background: rgba(255 255 255 / 0.15);
+    border-left: 5px solid var(--kra-blue);
+    border-radius: var(--radius-xl);
+    padding: 1.3rem 1.2rem;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.17);
+    transition: background 0.3s ease, border-color 0.3s ease;
+    cursor: pointer;
+    user-select: none;
+    outline-offset: 3px;
+    outline: none;
+    font-size: 0.9rem;
+  }
+  .card:hover, .card:focus {
+    background: rgba(255 255 255 / 0.3);
+    border-color: var(--kra-red-soft);
+    box-shadow: 0 7px 20px rgba(0,0,0,0.32);
+    outline: none;
+  }
+  .card[aria-selected="true"] {
+    background: rgba(255 255 255 / 0.4);
+    border-color: var(--kra-red-soft);
+    box-shadow: 0 9px 24px rgba(0,0,0,0.45);
+    cursor: default;
+    font-weight: 700;
+    color: #fff;
+  }
+  .card h2 {
+    margin: 0 0 0.4rem 0;
+    color: var(--kra-red-soft);
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+  .card p {
+    margin: 0;
+    font-weight: 600;
+    color: #e2e6ec;
+    line-height: 1.3;
+  }
+
+  /* Content area for tab info */
+  #tab-content {
+    margin-top: 2rem;
+    background: rgba(255 255 255 / 0.18);
+    border-radius: var(--radius-xl);
+    padding: 1.4rem 1.8rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    color: var(--text-light);
+    min-height: 140px;
+    font-size: 0.95rem;
+    user-select: text;
+    line-height: 1.5;
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.25rem 1rem;
+    background: var(--kra-blue);
+    color: var(--text-light);
+    font-size: 0.85rem;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  /* Chatbot styles */
+  #chatbot-toggle {
+    position: fixed;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    width: 54px;
+    height: 54px;
+    background: var(--kra-red-soft);
+    border-radius: 50%;
+    box-shadow: 0 5px 15px var(--kra-red-soft);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-light);
+    font-size: 24px;
+    font-weight: 700;
+    user-select: none;
+    z-index: 1000;
+    transition: background-color 0.3s ease;
+  }
+  #chatbot-toggle:hover, #chatbot-toggle:focus {
+    background: #a83843;
+    outline: none;
+  }
+
+  #chatbot-container {
+    position: fixed;
+    bottom: 4.2rem;
+    right: 2.5rem;
+    width: 300px;
+    max-height: 380px;
+    background: rgba(255 255 255 / 0.94);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 7px 28px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    z-index: 999;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--kra-blue-dark);
+  }
+
+  #chatbot-header {
+    background: var(--kra-blue);
+    color: var(--text-light);
+    font-weight: 700;
+    padding: 0.9rem 1.1rem;
+    font-size: 1rem;
+    user-select: none;
+  }
+  #chatbot-messages {
+    flex-grow: 1;
+    padding: 0.85rem 1rem;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    background: #f9f9f9;
+    color: var(--kra-blue-dark);
+  }
+  .chatbot-message {
+    margin-bottom: 0.6rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.4rem;
+    max-width: 75%;
+    word-wrap: break-word;
+    box-shadow: 0 1.5px 4px rgba(0,0,0,0.1);
+  }
+  .chatbot-message.user {
+    background: var(--kra-blue);
+    color: var(--text-light);
+    align-self: flex-end;
+  }
+  .chatbot-message.bot {
+    background: var(--kra-red-soft);
+    color: var(--text-light);
+    align-self: flex-start;
+  }
+  #chatbot-input-container {
+    display: flex;
+    border-top: 1px solid #ddd;
+    padding: 0.4rem;
+    background: #f1f1f1;
+  }
+  #chatbot-input {
+    flex-grow: 1;
+    border-radius: 0.4rem;
+    border: 1px solid #ccc;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.95rem;
+    outline-offset: 3px;
+    outline-color: var(--kra-blue);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #chatbot-input:focus {
+    outline-color: var(--kra-red-soft);
+    box-shadow: 0 0 5px var(--kra-red-soft);
+    background: white;
+  }
+  #chatbot-send-btn {
+    background: var(--kra-blue);
+    border: none;
+    color: var(--text-light);
+    padding: 0 0.8rem;
+    margin-left: 0.4rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+    font-size: 0.9rem;
+  }
+  #chatbot-send-btn:hover, #chatbot-send-btn:focus {
+    background: var(--kra-red-soft);
+    outline: none;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    main {
+      padding: 1.5rem 1.5rem;
+      margin: 1.5rem 1rem 2rem 1rem;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+    #chatbot-container {
+      width: 90vw;
+      right: 5%;
+      bottom: 5rem;
+      max-height: 350px;
+    }
+  }
+  @media (max-width: 400px) {
+    header {
+      font-size: 1.1rem;
+      padding: 0.6rem 1rem;
+    }
+    nav a {
+      font-size: 0.8rem;
+      margin-left: 1rem;
+    }
+    button#logoutBtn {
+      font-size: 0.8rem;
+      padding: 0.3rem 0.8rem;
+      margin-left: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <header role="banner">
+    <div>KRA iTax Portal</div>
+    <nav role="navigation" aria-label="Primary navigation">
+      <a href="#" tabindex="-1">Home</a>
+      <a href="#" tabindex="-1">File Returns</a>
+      <a href="#" tabindex="-1">Payments</a>
+      <a href="#" tabindex="-1">Profile</a>
+      <button id="logoutBtn" aria-label="Logout from iTax portal">Logout</button>
+    </nav>
+  </header>
+
+  <main role="main">
+    <h1>Welcome to Your iTax Dashboard</h1>
+    <p>Manage your tax returns, payments, and compliance with ease. Explore AI-powered assistant to help you navigate and find answers quickly.</p>
+
+    <section class="cards" role="tablist" aria-label="Main dashboard actions">
+      <article class="card" role="tab" tabindex="0" aria-selected="true" id="tab-file-returns" aria-controls="tabpanel-file-returns">
+        <h2>File Returns</h2>
+        <p>Submit your tax returns with guided steps and progress tracking.</p>
+      </article>
+
+      <article class="card" role="tab" tabindex="-1" aria-selected="false" id="tab-compliance-checker" aria-controls="tabpanel-compliance-checker">
+        <h2>Tax Compliance Checker</h2>
+        <p>Instantly check your compliance status and download certificates.</p>
+      </article>
+
+      <article class="card" role="tab" tabindex="-1" aria-selected="false" id="tab-payments-balances" aria-controls="tabpanel-payments-balances">
+        <h2>Payments & Balances</h2>
+        <p>Review pending taxes, generate payment slips, and confirm transactions.</p>
+      </article>
+
+      <article class="card" role="tab" tabindex="-1" aria-selected="false" id="tab-update-profile" aria-controls="tabpanel-update-profile">
+        <h2>Update Profile</h2>
+        <p>Securely update your details, email, and phone number.</p>
+      </article>
+    </section>
+
+    <section id="tab-content" tabindex="0" role="tabpanel" aria-live="polite" aria-label="Dashboard action details" aria-relevant="additions removals">
+      <h2 id="tabpanel-title">File Returns</h2>
+      <p id="tabpanel-text">Easily submit your tax returns with step-by-step guidance and track your progress online.</p>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    © 2025 Kenya Revenue Authority — Accessible WCAG 2.1 AA Design
+  </footer>
+
+  <!-- Chatbot toggle button -->
+  <button id="chatbot-toggle" aria-label="Toggle AI chatbot assistant" aria-expanded="false" aria-pressed="false">AI</button>
+
+  <!-- Chatbot container -->
+  <section id="chatbot-container" role="region" aria-live="polite" aria-label="AI chatbot assistant" aria-hidden="true">
+    <header id="chatbot-header">KRA AI Assistant</header>
+    <div id="chatbot-messages" tabindex="0" aria-live="polite" aria-atomic="false"></div>
+    <form id="chatbot-form" aria-label="Send message to AI assistant">
+      <div id="chatbot-input-container">
+        <input type="text" id="chatbot-input" autocomplete="off" placeholder="Ask me about tax services..." aria-required="true" />
+        <button type="submit" id="chatbot-send-btn" aria-label="Send message">Send</button>
+      </div>
+    </form>
+  </section>
+
+<script>
+  // Logout button
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  // Tabbed content logic
+  const tabs = document.querySelectorAll('.card[role="tab"]');
+  const tabPanelTitle = document.getElementById('tabpanel-title');
+  const tabPanelText = document.getElementById('tabpanel-text');
+
+  const contentData = {
+    'tab-file-returns': {
+      title: 'File Returns',
+      text: 'Easily submit your tax returns with step-by-step guidance and track your progress online.'
+    },
+    'tab-compliance-checker': {
+      title: 'Tax Compliance Checker',
+      text: 'Instantly check your compliance status and download compliance certificates issued by KRA.'
+    },
+    'tab-payments-balances': {
+      title: 'Payments & Balances',
+      text: 'Review pending taxes, generate payment slips, and confirm your payment transactions securely.'
+    },
+    'tab-update-profile': {
+      title: 'Update Profile',
+      text: 'Securely update your personal details such as contact information, email address, and phone number.'
+    }
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', e => {
+      let index = Array.from(tabs).indexOf
